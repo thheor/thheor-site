@@ -1,0 +1,223 @@
+---
+import { siteConfig } from "@/config";
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const active =
+  currentPath === "/certifications"
+    ? "certifications"
+    : currentPath === "/works" ||
+        currentPath.startsWith("/works/") ||
+        currentPath === "/projects" ||
+        currentPath.startsWith("/projects/")
+      ? "work"
+      : "about";
+---
+
+<a
+  class="site-logo"
+  href="/"
+  transition:name="site-logo"
+  transition:animate="none"
+  aria-label={`${siteConfig.author} — home`}
+>
+  <svg viewBox="0 0 256 256" aria-hidden="true" focusable="false">
+    <g transform="translate(-23.3 -23.3) scale(1.182)" fill="currentColor">
+      <path d="M24 24 H232 V78 H106 V232 H44 V78 H24 Z" />
+      <path
+        d="M130 90 H161 A71 71 0 0 1 161 232 H130 V180 H161 A19 19 0 0 0 161 142 H130 Z"
+      />
+    </g>
+  </svg>
+  <span>{siteConfig.author}</span>
+</a>
+
+<header
+  class="site-header"
+  transition:name="site-header"
+  transition:animate="none"
+>
+  <nav class="site-nav" aria-label="Primary">
+    <span class="site-nav-pill" aria-hidden="true"></span>
+    <a
+      href="/"
+      data-nav="about"
+      aria-current={active === "about" ? "page" : undefined}>About</a
+    >
+    <a href="/works" data-nav="work" aria-current={active === "work" ? "page" : undefined}
+      >Works</a
+    >
+    <a
+      href="/certifications"
+      data-nav="certifications"
+      aria-current={active === "certifications" ? "page" : undefined}
+      >Certifications</a
+    >
+  </nav>
+
+  <div class="site-header-actions">
+    <button
+      type="button"
+      class="theme-widget"
+      id="themeToggle"
+      aria-label="Switch to dark mode"
+    >
+      <span class="bubble" aria-hidden="true"></span>
+      <svg class="disk" viewBox="0 0 57.6 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14.3"></circle>
+      </svg>
+      <span class="slot s0 on" aria-hidden="true">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path
+            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+          ></path>
+        </svg>
+      </span>
+      <span class="slot s1" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
+        </svg>
+      </span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const doc = document.documentElement;
+
+  const storedTheme = () => {
+    try {
+      return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  };
+
+  const normalizePath = (pathname: string) =>
+    pathname.replace(/\/+$/, "") || "/";
+
+  const applyTheme = (theme: string) => {
+    doc.dataset.theme = theme;
+    const toggle = document.getElementById(
+      "themeToggle",
+    ) as HTMLButtonElement | null;
+    if (!toggle) return;
+    const dark = theme === "dark";
+    toggle.disabled = false;
+    toggle.setAttribute(
+      "aria-label",
+      dark ? "Switch to light mode" : "Switch to dark mode",
+    );
+    toggle.title = "";
+    toggle.querySelector(".s0")?.classList.toggle("on", !dark);
+    toggle.querySelector(".s1")?.classList.toggle("on", dark);
+  };
+
+  const activeKey = () => {
+    const path = normalizePath(location.pathname);
+    return path === "/certifications"
+      ? "certifications"
+      : path === "/works" ||
+          path.startsWith("/works/") ||
+          path === "/projects" ||
+          path.startsWith("/projects/")
+        ? "work"
+        : "about";
+  };
+
+  const navEl = () => document.querySelector<HTMLElement>(".site-nav");
+
+  const navPill = () => navEl()?.querySelector<HTMLElement>(".site-nav-pill");
+
+  const activeLink = () =>
+    navEl()?.querySelector<HTMLAnchorElement>('a[aria-current="page"]') ?? null;
+
+  const pillBox = (link: HTMLAnchorElement) => {
+    const nav = navEl();
+    if (!nav) return null;
+    const r = link.getBoundingClientRect();
+    const nr = nav.getBoundingClientRect();
+    return { width: r.width, x: r.left - nr.left - 3 };
+  };
+
+  const currentPillBox = () => {
+    const link = activeLink();
+    return link ? pillBox(link) : null;
+  };
+
+  const setPill = (box: { width: number; x: number } | null, animate = true) => {
+    const pill = navPill();
+    if (!pill || !box) return;
+    if (!animate) pill.style.transition = "none";
+    pill.style.width = `${box.width}px`;
+    pill.style.transform = `translateX(${box.x}px)`;
+    if (!animate) {
+      void pill.offsetWidth;
+      pill.style.transition = "";
+    }
+  };
+
+  const updateActive = () => {
+    const active = activeKey();
+    document.querySelectorAll<HTMLAnchorElement>(".site-nav a").forEach((link) => {
+      if (link.dataset.nav === active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  };
+
+  let pendingFrom: { width: number; x: number } | null = null;
+  let pendingFromKey = "";
+
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    if (!target?.closest("#themeToggle")) return;
+    const next = doc.dataset.theme === "dark" ? "light" : "dark";
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+    applyTheme(next);
+  });
+
+  document.addEventListener("astro:before-swap", (event) => {
+    const swap = event as Event & { newDocument: Document };
+    swap.newDocument.documentElement.dataset.theme = storedTheme();
+    pendingFrom = currentPillBox();
+    pendingFromKey = activeKey();
+  });
+
+  document.addEventListener("astro:after-swap", () => {
+    applyTheme(storedTheme());
+    updateActive();
+    if (pendingFrom && navPill()) setPill(pendingFrom, false);
+  });
+
+  document.addEventListener("astro:page-load", () => {
+    const fromKey = pendingFromKey;
+    const hasFrom = pendingFrom !== null;
+    pendingFrom = null;
+    pendingFromKey = "";
+    applyTheme(storedTheme());
+    updateActive();
+    const box = currentPillBox();
+    if (!box) return;
+    setPill(box, hasFrom && fromKey !== activeKey());
+  });
+
+  const repositionPill = () => {
+    applyTheme(storedTheme());
+    updateActive();
+    setPill(currentPillBox(), false);
+  };
+
+  window.addEventListener("resize", repositionPill);
+  window.addEventListener("hashchange", repositionPill);
+  repositionPill();
+</script>
