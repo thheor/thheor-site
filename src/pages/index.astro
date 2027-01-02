@@ -1,0 +1,316 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Icon from "@/components/Icon.astro";
+import Profile from "@/assets/icons/me.jpg";
+import { siteConfig } from "@/config";
+
+const infoSections = [
+  { id: "me", label: "Me" },
+  { id: "experience", label: "Experience" },
+  { id: "stack", label: "Stack" },
+  { id: "words", label: "Words" },
+];
+
+const bioEntries = [
+  {
+    num: "[01]",
+    text: "I started out building small web projects, learning how frontend and backend fit together. Along the way I picked up TypeScript and the habits behind clean and type safe code.",
+  },
+  {
+    num: "[02]",
+    text: "These days I focus on backend systems and cybersecurity to build a real product with real user. I enjoy turning fuzzy ideas into tools people can actually use.",
+  },
+  {
+    num: "[03]",
+    text: "Outside of code I'm drawn to open-source, automation, low level systems, matcha, and long conversations about how things work.",
+  },
+];
+
+const experience = [
+  {
+    year: "2026 - Now",
+    mark: "B",
+    title: "Backend Developer at ITC",
+    desc: "I designed and maintained server side applications and RESTful APIs using Hono, Kysely, and PostgreSQL.",
+  },
+  {
+    year: "2026 - Now",
+    mark: "L",
+    title: "Laboratory Assistant",
+    desc: "I taught international class on Database Implementation Practicum.",
+  },
+  {
+    year: "2026",
+    mark: "A",
+    title: "AI Full Stack Cohort at Asah Dicoding",
+    desc: "I develop a web application for Sentosa Kopi cafe consisting of a customer online order using QR code table and a staff dashboard for managing orders, menu, tables, staff, and AI menu recommendation.",
+  },
+];
+
+const stack = [
+  {
+    label: "Languages",
+    items: ["Go", "TypeScript", "JavaScript", "PHP", "SQL"],
+  },
+  {
+    label: "Backend",
+    items: ["Node.js", "Express", "ElysiaJS", "Hono", "PostgreSQL", "Drizzle"],
+  },
+  {
+    label: "Tools",
+    items: ["Git", "Linux", "Docker", "Neovim"],
+  },
+];
+
+const devLog = [
+  {
+    year: "2026",
+    title: "Project Ailouros",
+    href: "https://garden.lukmanp.dev/project-ailouros",
+  },
+  {
+    year: "2026",
+    title: "Route Redistribute",
+    href: "https://garden.lukmanp.dev/route-redistribution",
+  },
+];
+---
+
+<MainLayout hideFooter>
+  <div class="home-stage">
+    <section class="home-slide home-slide--about" id="about" aria-label="About">
+      <div class="info-inner">
+        <section
+          class="info-block"
+          id="info-me"
+          data-info-section="me"
+          aria-label="Me"
+        >
+          <header class="info-identity">
+            <div class="info-identity-main">
+              <div class="info-avatar" aria-hidden="true">
+                <img src={Profile.src} alt="" class="" />
+              </div>
+              <div class="info-name">
+                <h1>{siteConfig.author}</h1>
+                <h2>Backend Developer</h2>
+              </div>
+            </div>
+            <nav class="info-socials" aria-label="Socials">
+              <a
+                href={siteConfig.social.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                title="GitHub"
+              >
+                <Icon name="github" class="info-social-icon" />
+              </a>
+              <a
+                href={siteConfig.social.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                title="LinkedIn"
+              >
+                <Icon name="linkedin" class="info-social-icon" />
+              </a>
+              <a
+                href={siteConfig.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                title="Instagram"
+              >
+                <Icon name="instagram" class="info-social-icon" />
+              </a>
+            </nav>
+          </header>
+
+          <section class="info-bio" aria-label="Bio">
+            <p class="info-bio-headline">
+              I'm a backend developer focusing on building a robust, scalable,
+              and secure application designed to handle real world traffic.
+            </p>
+            <div class="info-bio-entries">
+              {
+                bioEntries.map((entry) => (
+                  <div class="info-bio-entry">
+                    <span class="info-bio-num">{entry.num}</span>
+                    <p class="info-bio-text">{entry.text}</p>
+                  </div>
+                ))
+              }
+            </div>
+            <!-- <p class="info-bio-closing"> -->
+            <!--   I believe a good software is a software that actually solve a -->
+            <!--   problem. -->
+            <!-- </p> -->
+          </section>
+        </section>
+
+        <section
+          class="info-block info-block--writing"
+          id="info-experience"
+          data-info-section="experience"
+          aria-label="Experience"
+        >
+          <h3>Experience</h3>
+          <div class="info-table">
+            {
+              experience.map((row) => (
+                <details class="info-exp">
+                  <summary class="info-row info-exp-summary">
+                    <span class="info-year">{row.year}</span>
+                    <span class="info-icon" aria-hidden="true">
+                      {row.mark}
+                    </span>
+                    <span class="info-title">{row.title}</span>
+                    <svg
+                      class="info-exp-chevron"
+                      viewBox="0 0 12 12"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path
+                        d="M2.5 4.25 6 7.75 9.5 4.25"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </summary>
+                  <p class="info-exp-desc">{row.desc}</p>
+                </details>
+              ))
+            }
+          </div>
+        </section>
+
+        <section
+          class="info-block"
+          id="info-stack"
+          data-info-section="stack"
+          aria-label="Stack"
+        >
+          <h3>Stack & Tooling</h3>
+          <dl class="info-stack-list">
+            {
+              stack.map((row) => (
+                <div class="info-stack-row">
+                  <dt>{row.label}</dt>
+                  <dd>
+                    {row.items.map((item, i) => (
+                      <span class="info-stack-item">
+                        {item}
+                        {i < row.items.length - 1 ? " · " : ""}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </section>
+
+        <section
+          class="info-block info-block--writing"
+          id="info-words"
+          data-info-section="words"
+          aria-label="Words"
+        >
+          <h3>Dev Log</h3>
+          <div class="info-table">
+            {
+              devLog.map((row) => (
+                <a
+                  href={row.href}
+                  target="_blank"
+                  class="info-row info-row--words"
+                >
+                  <span class="info-title">{row.title}</span>
+                  <span class="info-year">{row.year}</span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <nav class="info-index" aria-label="About sections">
+      {
+        infoSections.map((section) => (
+          <button
+            type="button"
+            data-info-btn={section.id}
+            aria-current={section.id === "me" ? "true" : undefined}
+          >
+            {section.label}
+          </button>
+        ))
+      }
+    </nav>
+  </div>
+</MainLayout>
+
+<script>
+  let cleanup: (() => void) | undefined;
+  let currentSlide: HTMLElement | null = null;
+
+  const initAbout = () => {
+    const aboutSlide = document.getElementById("about");
+    if (aboutSlide === currentSlide) return;
+    cleanup?.();
+    cleanup = undefined;
+    currentSlide = aboutSlide;
+    if (!aboutSlide) return;
+
+    const infoButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-info-btn]"),
+    );
+    const infoSections = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-info-section]"),
+    );
+
+    const setActiveInfo = (id: string) => {
+      infoButtons.forEach((btn) => {
+        if (btn.dataset.infoBtn === id)
+          btn.setAttribute("aria-current", "true");
+        else btn.removeAttribute("aria-current");
+      });
+    };
+
+    infoButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.infoBtn;
+        if (!id) return;
+        document
+          .getElementById(`info-${id}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        setActiveInfo(id);
+      });
+    });
+
+    const onScroll = () => {
+      const line = aboutSlide.getBoundingClientRect().top + 140;
+      let current = infoSections[0]?.dataset.infoSection ?? "me";
+      for (const section of infoSections) {
+        if (section.getBoundingClientRect().top <= line) {
+          current = section.dataset.infoSection ?? current;
+        }
+      }
+      setActiveInfo(current);
+    };
+    aboutSlide.addEventListener("scroll", onScroll, { passive: true });
+
+    cleanup = () => {
+      aboutSlide.removeEventListener("scroll", onScroll);
+    };
+  };
+
+  initAbout();
+  document.addEventListener("astro:page-load", initAbout);
+</script>
