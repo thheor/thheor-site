@@ -1,0 +1,111 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Sql from "@/assets/certificates/sql.png";
+import Nodejs from "@/assets/certificates/nodejs.png";
+import Pandas from "@/assets/certificates/pandas.png";
+import Intro from "@/assets/certificates/intro.png";
+import ML from "@/assets/certificates/ml.png";
+import FundamentalBackend from "@/assets/certificates/fundamental-backend.png";
+import FundamentalReact from "@/assets/certificates/fundamental-react.png";
+import BuildAIagent from "@/assets/certificates/build-an-ai-agent.png";
+
+const certificates = [
+  {
+    image: Nodejs,
+    title: "NodeJs",
+    issuer: "HackerRank",
+    date: "Jan 01, 2026",
+    alt: "HackerRank certificate of completion for NodeJS, awarded to Lukman Prasetyo",
+  },
+  {
+    image: Sql,
+    title: "SQL",
+    issuer: "HackerRank",
+    date: "Nov 02, 2025",
+    alt: "HackerRank certificate of completion for SQL, awarded to Lukman Prasetyo",
+  },
+  {
+    image: Pandas,
+    title: "Pandas",
+    issuer: "Kaggle",
+    date: "Feb 28, 2026",
+    alt: "Kaggle certificate of completion for Pandas, awarded to Lukman Prasetyo",
+  },
+  {
+    image: Intro,
+    title: "Intro to Programming",
+    issuer: "Kaggle",
+    date: "Dec 24, 2025",
+    alt: "Kaggle certificate of completion for Intro to Programming, awarded to Lukman Prasetyo",
+  },
+  {
+    image: ML,
+    title: "Intro to Machine Learning",
+    issuer: "Kaggle",
+    date: "Dec 24, 2025",
+    alt: "Kaggle certificate of completion for Intro to Machine Learning, awarded to Lukman Prasetyo",
+  },
+  {
+    image: FundamentalBackend,
+    title: "Belajar Fundamental Backend dengan JavaScript",
+    issuer: "Dicoding",
+    date: "Dec 20, 2026",
+    alt: "Dicoding certificate of completion for Belajar Fundamental dengan JavaScript, awarded to Lukman Prasetyo",
+  },
+  {
+    image: FundamentalReact,
+    title: "Belajar Fundamental Aplikasi Web dengan React",
+    issuer: "Dicoding",
+    date: "Nov 02, 2026",
+    alt: "Dicoding certificate of completion for Belajar Fundamental Aplikasi Web dengan React, awarded to Lukman Prasetyo",
+  },
+  {
+    image: BuildAIagent,
+    title: "Itelligent by Design: Build an AI Agent",
+    issuer: "IBM",
+    date: "Oct 30, 2026",
+    alt: "IBM certificate of completion for Itelligent by Design: Build an AI Agent, awarded to Lukman Prasetyo",
+  },
+];
+---
+
+<MainLayout
+  title="Certifications"
+  description="View certifications earned by Lukman Prasetyo in data science, machine learning, and Python."
+>
+  <section class="page">
+    <div class="page-inner">
+      <header class="page-head">
+        <h1 class="page-title">Certifications</h1>
+        <p class="lede">
+          Certifications I earned while learning backend development and data
+          science.
+        </p>
+      </header>
+      <div class="cert-grid">
+        {
+          certificates.map((cert) => (
+            <figure class="cert-card">
+              <div class="cert-media">
+                <img
+                  src={cert.image.src}
+                  width={cert.image.width}
+                  height={cert.image.height}
+                  alt={cert.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption>
+                <div class="cert-title">{cert.title}</div>
+                <div class="cert-meta">
+                  {cert.issuer} · {cert.date}
+                </div>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</MainLayout>
