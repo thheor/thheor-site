@@ -1,0 +1,101 @@
+---
+import MainLayout from "@/layouts/MainLayout.astro";
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("projects");
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const { title, description } = entry.data;
+const sections = headings.filter((heading) => heading.depth === 2);
+---
+
+<MainLayout title={title} description={description} hideFooter>
+  <div class="home-stage">
+    <section class="home-slide home-slide--about" aria-label={title} data-project-slide>
+      {
+        sections.length > 0 && (
+          <nav class="info-index" aria-label={`${title} sections`}>
+            {sections.map((section, i) => (
+              <button
+                type="button"
+                data-project-btn={section.slug}
+                aria-current={i === 0 ? "true" : undefined}
+              >
+                {section.text}
+              </button>
+            ))}
+          </nav>
+        )
+      }
+      <div class="info-inner">
+        <article class="project-content">
+          <Content />
+        </article>
+      </div>
+    </section>
+  </div>
+</MainLayout>
+
+<script>
+  let cleanup: (() => void) | undefined;
+  let currentSlide: HTMLElement | null = null;
+
+  const initProject = () => {
+    const slide = document.querySelector<HTMLElement>("[data-project-slide]");
+    if (slide === currentSlide) return;
+    cleanup?.();
+    cleanup = undefined;
+    currentSlide = slide;
+    if (!slide) return;
+
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-project-btn]"),
+    );
+    const sections = buttons
+      .map((btn) => document.getElementById(btn.dataset.projectBtn ?? ""))
+      .filter((el): el is HTMLElement => el !== null);
+    if (buttons.length === 0) return;
+
+    const setActive = (id: string) => {
+      buttons.forEach((btn) => {
+        if (btn.dataset.projectBtn === id) btn.setAttribute("aria-current", "true");
+        else btn.removeAttribute("aria-current");
+      });
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.projectBtn;
+        if (!id) return;
+        document
+          .getElementById(id)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        setActive(id);
+      });
+    });
+
+    const onScroll = () => {
+      const line = slide.getBoundingClientRect().top + 140;
+      let current = sections[0]?.id ?? "";
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= line) current = section.id;
+      }
+      if (current) setActive(current);
+    };
+    slide.addEventListener("scroll", onScroll, { passive: true });
+
+    cleanup = () => {
+      slide.removeEventListener("scroll", onScroll);
+    };
+  };
+
+  initProject();
+  document.addEventListener("astro:page-load", initProject);
+</script>
