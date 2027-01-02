@@ -1,0 +1,41 @@
+---
+import MainLayout from "@/layouts/MainLayout.astro";
+import Footer from "@/components/Footer.astro";
+import { projects } from "@/data/projects";
+---
+
+<MainLayout title="Works" hideFooter>
+  <div class="home-stage">
+    <section
+      class="home-slide home-slide--work"
+      id="work"
+      aria-label="Selected work"
+    >
+      <div class="work-inner">
+        <div class="work-grid">
+          {
+            projects.map((project, i) => (
+              <a class="work-card" href={`/works/${project.slug}`}>
+                <span class="work-media">
+                  <img
+                    src={project.image.src}
+                    width={project.image.width}
+                    height={project.image.height}
+                    alt=""
+                    loading={i < 4 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                </span>
+                <span class="work-caption">
+                  <span class="work-title">{project.title}</span>
+                  <span class="work-meta">{project.meta}</span>
+                </span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      <Footer />
+    </section>
+  </div>
+</MainLayout>

@@ -1,0 +1,43 @@
+---
+import Icon from "@/components/Icon.astro";
+import { siteConfig } from "@/config";
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>
+      <a href={siteConfig.url} target="_blank" rel="noopener noreferrer"
+        >{siteConfig.author}</a
+      >
+    </span>
+    <nav class="socials" aria-label="Socials">
+      <a
+        href={siteConfig.social.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub"
+        title="GitHub"
+      >
+        <Icon name="github" class="social-icon" />
+      </a>
+      <a
+        href={siteConfig.social.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="LinkedIn"
+        title="LinkedIn"
+      >
+        <Icon name="linkedin" class="social-icon" />
+      </a>
+      <a
+        href={siteConfig.social.instagram}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram"
+        title="Instagram"
+      >
+        <Icon name="instagram" class="social-icon" />
+      </a>
+    </nav>
+  </div>
+</footer>

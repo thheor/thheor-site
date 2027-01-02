@@ -1,0 +1,191 @@
+---
+import { ClientRouter } from "astro:transitions";
+import { siteConfig } from "@/config";
+import Navbar from "@/components/Navbar.astro";
+import Footer from "@/components/Footer.astro";
+import "@/styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  hideChrome?: boolean;
+  hideFooter?: boolean;
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  hideChrome = false,
+  hideFooter = false,
+} = Astro.props;
+const pageTitle = title ? `${title} | ${siteConfig.author}` : siteConfig.title;
+const canonicalURL = new URL(Astro.url.pathname, siteConfig.url).href;
+---
+
+<!doctype html>
+<html lang={siteConfig.lang} data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="keywords" content={siteConfig.keywords.join(", ")} />
+    <meta name="author" content={siteConfig.author} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.title} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <ClientRouter fallback="swap" />
+    <script is:inline>
+      (function () {
+        var path = location.pathname.replace(/\/+$/, "") || "/";
+        if (path === "/" && location.hash === "#work") {
+          location.replace("/works");
+        }
+        var stored = null;
+        try {
+          stored = localStorage.getItem("theme");
+        } catch (e) {}
+        var theme = stored === "dark" ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    {!hideChrome && <Navbar />}
+    <main>
+      <slot />
+    </main>
+    {!hideChrome && !hideFooter && <Footer />}
+    {
+      Astro.url.pathname === "/" && (
+        <>
+          <div class="route-fade route-fade--top" aria-hidden="true" />
+          <div class="route-fade route-fade--bottom" aria-hidden="true" />
+        </>
+      )
+    }
+    <script>
+      const normalizePath = (pathname: string) =>
+        pathname.replace(/\/+$/, "") || "/";
+
+      const isAssetUrl = (url: URL) =>
+        /\.(pdf|zip|rar|7z|tar|gz|png|jpe?g|gif|webp|svg|ico|mp4|webm|mov|mp3|wav|ogg|json|xml|txt|csv|docx?|xlsx?|pptx?)$/i.test(
+          url.pathname,
+        );
+
+      // Keep exact-current-URL clicks from starting a pointless swap and let
+      // static assets (e.g. resume.pdf) bypass the client router.
+      document.addEventListener(
+        "click",
+        (event) => {
+          if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.altKey ||
+            event.shiftKey
+          )
+            return;
+          const target = event.target as Element | null;
+          const anchor = target?.closest?.(
+            "a[href]",
+          ) as HTMLAnchorElement | null;
+          if (!anchor) return;
+          const linkTarget = anchor.getAttribute("target");
+          if (linkTarget && linkTarget !== "_self") return;
+          if (
+            anchor.hasAttribute("download") ||
+            anchor.dataset.astroReload !== undefined
+          )
+            return;
+          let url: URL;
+          try {
+            url = new URL(anchor.href, location.href);
+          } catch {
+            return;
+          }
+          if (url.origin !== location.origin) return;
+
+          if (isAssetUrl(url)) {
+            anchor.dataset.astroReload = "";
+            return;
+          }
+
+          if (
+            normalizePath(url.pathname) === normalizePath(location.pathname) &&
+            url.search === location.search &&
+            url.hash === location.hash
+          ) {
+            event.preventDefault();
+          }
+        },
+        true,
+      );
+
+      // Direction-aware page transition listeners bind once per document.
+      // Navbar links follow about → work → certifications (up going deeper,
+      // down going back); browser back/forward slides down/up; other links up.
+      const vtWindow = window as Window & { __vtBound?: boolean };
+      if (!vtWindow.__vtBound) {
+        vtWindow.__vtBound = true;
+        let vtDirection: "up" | "down" = "up";
+
+        const pageOrder = (pathname: string): number | null => {
+          const path = normalizePath(pathname);
+          if (path === "/") return 0;
+          if (
+            path === "/works" ||
+            path.startsWith("/works/") ||
+            path === "/work" ||
+            path === "/projects" ||
+            path.startsWith("/projects/")
+          )
+            return 1;
+          if (path === "/certifications") return 2;
+          return null;
+        };
+
+        document.addEventListener("astro:before-preparation", (event) => {
+          const nav = event as Event & {
+            from: URL;
+            to: URL;
+            direction: "forward" | "back";
+            navigationType: "push" | "replace" | "traverse";
+            sourceElement: Element | null;
+          };
+          if (nav.navigationType === "traverse") {
+            vtDirection = nav.direction === "forward" ? "up" : "down";
+            return;
+          }
+          if (nav.sourceElement?.closest?.(".site-nav a, .site-logo")) {
+            const from = pageOrder(nav.from.pathname);
+            const to = pageOrder(nav.to.pathname);
+            vtDirection =
+              from !== null && to !== null && to < from ? "down" : "up";
+            return;
+          }
+          vtDirection = "up";
+        });
+
+        document.addEventListener("astro:before-swap", (event) => {
+          const swap = event as Event & { newDocument: Document };
+          document.documentElement.dataset.vtDirection = vtDirection;
+          swap.newDocument.documentElement.dataset.vtDirection = vtDirection;
+        });
+      }
+    </script>
+  </body>
+</html>
